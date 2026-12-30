@@ -33,4 +33,23 @@ describe('lockScroll', () => {
   it('should handle undefined element or document safely', () => {
     expect(() => lockScroll(true, null as any)).not.toThrow();
   });
+
+  it('should track original overflow independently across multiple targets', () => {
+    const elA = document.createElement('div');
+    const elB = document.createElement('div');
+    elA.style.overflow = 'auto';
+    elB.style.overflow = 'scroll';
+
+    lockScroll(true, elA);
+    lockScroll(true, elB);
+    expect(elA.style.overflow).toBe('hidden');
+    expect(elB.style.overflow).toBe('hidden');
+
+    lockScroll(false, elA);
+    expect(elA.style.overflow).toBe('auto');
+    expect(elB.style.overflow).toBe('hidden');
+
+    lockScroll(false, elB);
+    expect(elB.style.overflow).toBe('scroll');
+  });
 });

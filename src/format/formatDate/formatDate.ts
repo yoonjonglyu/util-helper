@@ -1,4 +1,8 @@
 function formatDate(date: Date, format: string): string {
+  if (!(date instanceof Date) || typeof format !== 'string') {
+    return '';
+  }
+
   const map: { [key: string]: string } = {
     'YYYY': date.getFullYear().toString(),
     'MM': String(date.getMonth() + 1).padStart(2, '0'),

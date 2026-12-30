@@ -36,4 +36,11 @@ describe('hasClass', () => {
     const element = document.createElement('div');
     expect(hasClass(element, 'test-class')).toBe(false);
   });
+
+  test('should return false for whitespace-only or multi-token class names without throwing', () => {
+    const element = document.createElement('div');
+    element.className = 'foo bar';
+    expect(hasClass(element, '   ')).toBe(false);
+    expect(hasClass(element, 'foo bar')).toBe(false);
+  });
 });

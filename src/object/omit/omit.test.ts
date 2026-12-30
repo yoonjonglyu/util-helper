@@ -22,4 +22,12 @@ describe('omit', () => {
     expect(omit(undefined as any, ['a' as any])).toEqual({});
     expect(omit({ a: 1 }, null as any)).toEqual({ a: 1 });
   });
+
+  it('should not mutate result prototype when source has own __proto__ key', () => {
+    const source = JSON.parse('{"__proto__":{"polluted":true},"a":1}');
+    const omitted = omit(source, ['a'] as any);
+    expect(Object.getPrototypeOf(omitted)).toBe(Object.prototype);
+    expect(Object.prototype.hasOwnProperty.call(omitted, '__proto__')).toBe(true);
+    expect((omitted as any).polluted).toBeUndefined();
+  });
 });

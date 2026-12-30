@@ -1,7 +1,7 @@
 {
   "name": "isa-util",
-  "version": "1.1.1",
-  "description": "js,ts,utll,helper",
+  "version": "1.2.0",
+  "description": "js,ts,util,helper",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -10,6 +10,7 @@
     "dist",
     "skills",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "exports": {

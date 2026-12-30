@@ -91,4 +91,19 @@ describe('JobQueue', () => {
 
     resolver!();
   });
+
+  it('should process falsy job payloads such as 0, empty string, and false', async () => {
+    const processedJobs: Array<number | string | boolean> = [];
+    const jobQueue = new JobQueue<number | string | boolean>(async (job) => {
+      processedJobs.push(job);
+    });
+
+    jobQueue.enqueue(0);
+    jobQueue.enqueue('');
+    jobQueue.enqueue(false);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(processedJobs).toEqual([0, '', false]);
+  });
 });

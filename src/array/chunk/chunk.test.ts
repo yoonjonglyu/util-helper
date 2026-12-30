@@ -23,5 +23,7 @@ describe('chunk', () => {
   it('should clamp size to at least 1', () => {
     expect(chunk([1, 2, 3], 0)).toEqual([[1], [2], [3]]);
     expect(chunk([1, 2, 3], -5)).toEqual([[1], [2], [3]]);
+    expect(chunk([1, 2, 3], NaN)).toEqual([[1], [2], [3]]);
+    expect(chunk([1, 2, 3], Infinity)).toEqual([[1, 2, 3]]);
   });
 });

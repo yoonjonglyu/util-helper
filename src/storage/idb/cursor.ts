@@ -42,6 +42,21 @@ export async function query<T = any>(
     sort,
   } = options;
 
+  if (typeof limit === 'number' && (Number.isNaN(limit) || limit <= 0)) {
+    return [];
+  }
+  const safeOffset =
+    typeof offset === 'number' && Number.isFinite(offset)
+      ? Math.max(0, Math.floor(offset))
+      : 0;
+
+  const safeLimit =
+    typeof limit === 'number' && Number.isFinite(limit)
+      ? Math.floor(limit)
+      : Infinity;
+
+  if (safeLimit === 0) return [];
+
   return transaction(dbName, store, 'readonly', storeObj => {
     return new Promise<T[]>((resolve, reject) => {
       const result: T[] = [];
@@ -52,7 +67,13 @@ export async function query<T = any>(
       req.onsuccess = () => {
         const cursor = req.result;
         if (!cursor) {
-          if (sort) result.sort(sort);
+          if (sort) {
+            result.sort(sort);
+            const end =
+              safeLimit === Infinity ? undefined : safeOffset + safeLimit;
+            resolve(result.slice(safeOffset, end));
+            return;
+          }
           resolve(result);
           return;
         }
@@ -64,17 +85,22 @@ export async function query<T = any>(
           return;
         }
 
-        if (skipped < offset) {
+        if (sort) {
+          result.push(value);
+          cursor.continue();
+          return;
+        }
+
+        if (skipped < safeOffset) {
           skipped++;
           cursor.continue();
           return;
         }
 
         result.push(value);
-        if (result.length < limit) {
+        if (result.length < safeLimit) {
           cursor.continue();
         } else {
-          if (sort) result.sort(sort);
           resolve(result);
         }
       };

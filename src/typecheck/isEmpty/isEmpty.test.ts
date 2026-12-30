@@ -37,4 +37,9 @@ describe('isEmpty', () => {
     expect(isEmpty(false)).toBe(false);
     expect(isEmpty(true)).toBe(false);
   });
+
+  it('should return false for Date and RegExp instances', () => {
+    expect(isEmpty(new Date())).toBe(false);
+    expect(isEmpty(/abc/)).toBe(false);
+  });
 });

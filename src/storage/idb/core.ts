@@ -67,16 +67,46 @@ export async function transaction<T>(
     const tx = db.transaction(store, mode);
     const storeObj = tx.objectStore(store);
 
-    Promise.resolve(fn(storeObj))
+    let settled = false;
+    let fnResolved = false;
+    let txCompleted = false;
+    let fnResult!: T;
+
+    const finishIfReady = () => {
+      if (!settled && fnResolved && txCompleted) {
+        settled = true;
+        resolve(fnResult);
+      }
+    };
+
+    const fail = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    };
+
+    tx.oncomplete = () => {
+      txCompleted = true;
+      finishIfReady();
+    };
+    tx.onerror = () => fail(tx.error);
+    tx.onabort = () => fail(tx.error ?? new Error('IndexedDB transaction aborted'));
+
+    Promise.resolve()
+      .then(() => fn(storeObj))
       .then((result) => {
-        tx.oncomplete = () => resolve(result);
+        fnResult = result;
+        fnResolved = true;
+        finishIfReady();
       })
       .catch((err) => {
-        tx.abort();
-        reject(err);
+        try {
+          tx.abort();
+        } catch {
+          // Ignore if transaction already finished or aborted.
+        }
+        fail(err);
       });
-
-    tx.onerror = () => reject(tx.error);
   });
 }
 

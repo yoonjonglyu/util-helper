@@ -15,4 +15,12 @@ describe('camelCase', () => {
     expect(camelCase('')).toBe('');
     expect(camelCase('   ')).toBe('');
   });
+
+  it('should preserve existing camelCase and PascalCase word boundaries', () => {
+    expect(camelCase('helloWorld')).toBe('helloWorld');
+    expect(camelCase('PascalCase')).toBe('pascalCase');
+    expect(camelCase('getHTTPResponse')).toBe('getHttpResponse');
+    // @ts-ignore
+    expect(camelCase(null)).toBe('');
+  });
 });

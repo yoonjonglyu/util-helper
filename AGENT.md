@@ -7,13 +7,14 @@
 ## 1. 프로젝트 개요 (Project Overview)
 
 - **패키지명**: `isa-util` (저장소명: `util-helper`)
-- **버전**: `1.0.26`
+- **버전**: `1.2.0`
 - **라이선스**: MIT
 - **주요 목적**: 브라우저 및 Node.js/타입스크립트 환경에서 자주 사용되는 필수 유틸리티 기능들을 가볍고 직관적인 모듈 형태로 제공하는 라이브러리
 - **설계 원칙**:
   - 의존성 제로(Zero-dependency runtime) 지향
-  - 독립적인 기능 단위 모듈화 및 직관적인 네임스페이스 / named export 지원
-  - Web 표준 API(SubtleCrypto, IndexedDB, URLSearchParams 등) 활용 및 타입 안정성 보장
+  - KISS 및 순수 함수형 우선 설계(독립 기능 단위 모듈화, 불변성 유지, 최소 부수효과)
+  - Web 표준 API(SubtleCrypto, IndexedDB, URLSearchParams, Clipboard 등) 활용 및 타입 안정성 보장
+  - 서브패스 `exports` (`isa-util/<domain>`) 및 AI 에이전트 스킬(`skills/isa-util/SKILL.md`) 동봉
 
 ---
 
@@ -21,57 +22,33 @@
 
 ```text
 util-helper/
+├── .github/workflows/ci.yml  # Node 18/20/22 CI (main, master, devlop)
 ├── .gitignore
 ├── .npmignore
+├── CHANGELOG.md
+├── CONTRIBUTING.md
 ├── LICENSE
-├── README.md               # 사용자 대상 상세 가이드 및 예제
-├── AGENT.md                # 에이전트 및 유지보수용 아키텍처 문서
-├── babel.config.json       # Babel 트랜스파일 설정 (@babel/env, preset-typescript, minified)
-├── package.json            # 패키지 메타데이터 및 빌드/테스트 스크립트
-├── tsconfig.json           # TypeScript 컴파일러 옵션
+├── README.md                 # 사용자 대상 상세 가이드 및 예제
+├── AGENT.md                  # 에이전트 및 유지보수용 아키텍처 문서
+├── babel.config.json         # Babel 트랜스파일 설정 (@babel/env, preset-typescript, minified)
+├── package.json              # 패키지 메타데이터, 서브패스 exports 및 빌드/테스트 스크립트
+├── skills/isa-util/SKILL.md  # AI 에이전트 스킬 정의
+├── tsconfig.json             # TypeScript 컴파일러 옵션 (strict)
 ├── yarn.lock
 └── src/
-    ├── index.ts            # 엔트리포인트 (모든 유틸리티 재내보내기)
-    ├── index.test.ts       # 루트 테스트
-    ├── api/                # 비동기 제어, 플랫폼 감지, 작업 큐
-    │   ├── debounce/
-    │   ├── throttle/
-    │   ├── sleep/
-    │   ├── getPlatform/
-    │   ├── jobQueue/
-    │   └── flushQueue/
-    ├── dom/                # DOM 조작 헬퍼
-    │   ├── addClass/
-    │   ├── removeClass/
-    │   ├── hasClass/
-    │   └── toggleClass/
-    ├── export/             # 데이터/파일 내보내기
-    │   └── download/
-    ├── format/             # 데이터 및 문자열 변환/포맷팅
-    │   ├── addComma/
-    │   ├── camelCase/
-    │   ├── pascalCase/
-    │   ├── snakeCase/
-    │   ├── formatClass/    # cx (clsx 대안)
-    │   ├── formatDate/
-    │   └── timeAgo/
-    ├── import/             # 외부 리소스 로딩
-    │   └── loadCDN/
-    ├── querystring/        # URL Query String 파싱 및 동기화
-    │   ├── getQuery/
-    │   └── setQuery/
-    ├── security/           # Web Crypto 기반 암호화/키 생성
-    │   └── crypto/
-    ├── storage/            # 스토리지 추상화 계층
-    │   ├── getLocalStorage/
-    │   ├── setLocalStorage/
-    │   ├── removeLocalStorage/
-    │   └── idb/            # IndexedDB Promise 래퍼 (core, cursor, types)
-    └── typecheck/          # 타입 및 환경 판별 유틸
-        ├── isArray/ isBlob/ isBrowser/ isDarkMode/ isFalsy/ isFunction/
-        ├── isMobile/ isNode/ isNull/ isNumber/ isObject/ isString/
-        ├── isSymbol/ isToday/ isTouchDevice/ isTruthy/ isUndefined/
-        └── index.ts
+    ├── index.ts              # 엔트리포인트 (모든 유틸리티 재내보내기)
+    ├── index.test.ts         # 루트 테스트
+    ├── api/                  # concurrency(pMap), debounce, flushQueue, getPlatform, jobQueue, once, retry, sleep, throttle, timeout
+    ├── array/                # chunk, groupBy, range, shuffle, unique
+    ├── dom/                  # addClass, copyToClipboard, hasClass, isInViewport, lockScroll, removeClass, scrollToTop, toggleClass
+    ├── export/               # download
+    ├── format/               # addComma, camelCase, escapeHtml, formatBytes, formatClass(cx), formatDate, kebabCase, mask, pascalCase, snakeCase, timeAgo, truncate
+    ├── import/               # loadCDN
+    ├── object/               # deepClone, deepMerge, omit, pick
+    ├── querystring/          # getQuery, setQuery
+    ├── security/             # crypto (AES-GCM, PBKDF2, salt/password)
+    ├── storage/              # cookie, getLocalStorage, idb, removeLocalStorage, sessionStorage, setLocalStorage
+    └── typecheck/            # isArray, isBlob, isBrowser, isDarkMode, isEmail, isEmpty, isFalsy, isFunction, isMobile, isNode, isNull, isNumber, isObject, isString, isSymbol, isToday, isTouchDevice, isTruthy, isUndefined, isUrl
 ```
 
 ---

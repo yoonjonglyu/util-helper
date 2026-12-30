@@ -2,11 +2,20 @@ import isBrowser from '../../typecheck/isBrowser/isBrowser';
 
 export interface CookieOptions {
   days?: number;
+  maxAge?: number;
   path?: string;
   domain?: string;
   secure?: boolean;
-  sameSite?: 'Strict' | 'Lax' | 'None';
+  sameSite?: 'Strict' | 'Lax' | 'None' | 'strict' | 'lax' | 'none';
 }
+
+const safeDecode = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
 
 /**
  * Gets a cookie value by name.
@@ -22,7 +31,7 @@ export function getCookie(name: string): string | null {
   for (let cookie of cookies) {
     cookie = cookie.trim();
     if (cookie.startsWith(encodedName)) {
-      return decodeURIComponent(cookie.substring(encodedName.length));
+      return safeDecode(cookie.substring(encodedName.length));
     }
   }
 
@@ -42,11 +51,13 @@ export function setCookie(
 ): void {
   if (!isBrowser() || !name) return;
 
-  const { days, path = '/', domain, secure, sameSite = 'Lax' } = options;
+  const { days, maxAge, path = '/', domain, secure, sameSite = 'Lax' } = options;
 
   let cookieString = `${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
 
-  if (typeof days === 'number') {
+  if (typeof maxAge === 'number' && Number.isFinite(maxAge)) {
+    cookieString += `; max-age=${Math.floor(maxAge)}`;
+  } else if (typeof days === 'number' && Number.isFinite(days)) {
     const expires = new Date();
     expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
     cookieString += `; expires=${expires.toUTCString()}`;

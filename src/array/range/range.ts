@@ -20,7 +20,12 @@ export const range = (start: number, end?: number, step?: number): number[] => {
     stepVal = from < to ? 1 : -1;
   }
 
-  if (stepVal === 0) {
+  if (
+    !Number.isFinite(from) ||
+    !Number.isFinite(to) ||
+    !Number.isFinite(stepVal) ||
+    stepVal === 0
+  ) {
     return [];
   }
 
@@ -34,8 +39,13 @@ export const range = (start: number, end?: number, step?: number): number[] => {
     return [];
   }
 
-  for (let current = from; isAscending ? current < to : current > to; current += stepVal) {
+  for (let current = from; isAscending ? current < to : current > to; ) {
     result.push(current);
+    const next = current + stepVal;
+    if (isAscending ? next <= current : next >= current) {
+      break;
+    }
+    current = next;
   }
 
   return result;

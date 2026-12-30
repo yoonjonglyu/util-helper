@@ -19,5 +19,7 @@ describe('truncate', () => {
     expect(truncate('', 5)).toBe('');
     expect(truncate('Hello', 0)).toBe('');
     expect(truncate('Hello', 2)).toBe('..');
+    expect(truncate('Hello', NaN)).toBe('');
+    expect(truncate('Hello', Infinity)).toBe('Hello');
   });
 });

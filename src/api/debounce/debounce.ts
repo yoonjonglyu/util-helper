@@ -1,5 +1,8 @@
 type FuncType<T extends any[], R> = (...args: T) => R;
 
+const normalizeWait = (wait: number): number =>
+  typeof wait === 'number' && Number.isFinite(wait) ? Math.max(0, wait) : 0;
+
 function debounce<T extends any[], R>(
   func: FuncType<T, R>,
   wait: number,
@@ -10,33 +13,32 @@ function debounce<T extends any[], R>(
 } {
   let debounceId: ReturnType<typeof setTimeout> | null = null;
   let result: R;
-  let _args: T;
-  let lastCallTime: number;
+  let latestArgs: T;
+  const delay = normalizeWait(wait);
 
   const invokeFunc = () => {
-    result = func.call(func, ...(_args || []));
     debounceId = null;
+    result = func.call(func, ...(latestArgs || ([] as unknown as T)));
   };
+
   const start = () => {
+    if (debounceId !== null) {
+      clearTimeout(debounceId);
+    }
+    debounceId = setTimeout(invokeFunc, delay);
+  };
+
+  const cancel = () => {
     if (debounceId !== null) {
       clearTimeout(debounceId);
       debounceId = null;
     }
-    lastCallTime = Date.now() + wait;
-    debounceId = setTimeout(() => {
-      invokeFunc();
-    }, wait);
-  };
-  const cancel = () => {
-    clearTimeout(debounceId!);
-    debounceId = null;
-  };
-  const pending = () => {
-    return Date.now() < lastCallTime;
   };
 
+  const pending = () => debounceId !== null;
+
   const debounced = async (...args: T) => {
-    _args = args;
+    latestArgs = args;
     start();
     return () => result;
   };

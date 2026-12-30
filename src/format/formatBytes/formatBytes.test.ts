@@ -18,7 +18,15 @@ describe('formatBytes', () => {
 
   it('should handle negative or invalid inputs gracefully', () => {
     expect(formatBytes(-100)).toBe('0 B');
+    expect(formatBytes(Infinity)).toBe('0 B');
+    expect(formatBytes(NaN)).toBe('0 B');
     // @ts-ignore
     expect(formatBytes(null)).toBe('0 B');
+  });
+
+  it('should handle fractional byte values and out-of-range decimals safely', () => {
+    expect(formatBytes(0.5)).toBe('0.5 B');
+    expect(formatBytes(1024, 999)).toBe('1 KB');
+    expect(formatBytes(1024, NaN)).toBe('1 KB');
   });
 });

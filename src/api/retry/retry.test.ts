@@ -30,4 +30,25 @@ describe('retry', () => {
     await expect(retry(fn, { retries: 2, delay: 5, backoff: false })).rejects.toThrow('always fail');
     expect(fn).toHaveBeenCalledTimes(3);
   });
+
+  it('should run at least once when retries is negative or NaN', async () => {
+    const fn = jest.fn().mockRejectedValue(new Error('single fail'));
+
+    await expect(retry(fn, { retries: -2, delay: 0 })).rejects.toThrow('single fail');
+    expect(fn).toHaveBeenCalledTimes(1);
+
+    const fnNaN = jest.fn().mockResolvedValue('ok');
+    await expect(retry(fnNaN, { retries: NaN, delay: NaN })).resolves.toBe('ok');
+    expect(fnNaN).toHaveBeenCalledTimes(1);
+  });
+
+  it('should support numeric backoff multiplier', async () => {
+    const fn = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('fail 1'))
+      .mockResolvedValue('ok');
+
+    await expect(retry(fn, { retries: 2, delay: 5, backoff: 2 })).resolves.toBe('ok');
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
 });

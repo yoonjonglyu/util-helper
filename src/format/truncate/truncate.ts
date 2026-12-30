@@ -10,15 +10,18 @@ function truncate(
   ellipsis: string = '...',
 ): string {
   if (typeof str !== 'string' || str.length === 0) return '';
-  if (maxLength <= 0) return '';
-  if (str.length <= maxLength) return str;
+  if (typeof maxLength !== 'number' || Number.isNaN(maxLength) || maxLength <= 0) {
+    return '';
+  }
+  if (!Number.isFinite(maxLength) || str.length <= maxLength) return str;
 
+  const safeMax = Math.floor(maxLength);
   const ellipsisLen = ellipsis.length;
-  if (maxLength <= ellipsisLen) {
-    return ellipsis.slice(0, maxLength);
+  if (safeMax <= ellipsisLen) {
+    return ellipsis.slice(0, safeMax);
   }
 
-  return `${str.slice(0, maxLength - ellipsisLen)}${ellipsis}`;
+  return `${str.slice(0, safeMax - ellipsisLen)}${ellipsis}`;
 }
 
 export default truncate;

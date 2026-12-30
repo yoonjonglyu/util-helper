@@ -35,4 +35,14 @@ describe('cookie utils', () => {
     // In jsdom document.cookie, setting expired cookie is simulated
     expect(getCookie('to_delete')).toBe('');
   });
+
+  it('should safely handle malformed URI-encoded cookie values', () => {
+    document.cookie = 'broken=%E0%A4%A';
+    expect(getCookie('broken')).toBe('%E0%A4%A');
+  });
+
+  it('should support maxAge and case-insensitive sameSite options', () => {
+    setCookie('session_id', 'xyz123', { maxAge: 86400, secure: true, sameSite: 'strict' });
+    expect(getCookie('session_id')).toBe('xyz123');
+  });
 });

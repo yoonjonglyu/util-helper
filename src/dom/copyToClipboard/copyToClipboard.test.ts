@@ -40,4 +40,16 @@ describe('copyToClipboard', () => {
     const success = await copyToClipboard(12345);
     expect(success).toBe(false);
   });
+
+  it('should remove temporary textarea even if execCommand throws', async () => {
+    // @ts-ignore
+    delete navigator.clipboard;
+    document.execCommand = jest.fn(() => {
+      throw new Error('copy failed');
+    });
+
+    const success = await copyToClipboard('Fallback error');
+    expect(success).toBe(false);
+    expect(document.querySelectorAll('textarea').length).toBe(0);
+  });
 });

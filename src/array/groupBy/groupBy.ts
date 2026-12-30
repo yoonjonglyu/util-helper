@@ -6,6 +6,19 @@
  * @param iteratee The iteratee to transform elements into keys.
  * @returns An object of grouped arrays.
  */
+const defineOwnProperty = <T extends Record<PropertyKey, any>>(
+  target: T,
+  key: PropertyKey,
+  value: any,
+): void => {
+  Object.defineProperty(target, key, {
+    value,
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+};
+
 export const groupBy = <T, K extends PropertyKey>(
   array: T[],
   iteratee: (item: T) => K
@@ -19,7 +32,7 @@ export const groupBy = <T, K extends PropertyKey>(
   for (const item of array) {
     const key = iteratee(item);
     if (!Object.prototype.hasOwnProperty.call(result, key)) {
-      result[key] = [];
+      defineOwnProperty(result, key, []);
     }
     result[key].push(item);
   }

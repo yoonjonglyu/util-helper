@@ -27,14 +27,12 @@ class JobQueue<T> {
     }
 
     this.processing = true;
-    const job = this.queue.shift();
+    const job = this.queue.shift() as T;
 
-    if (job) {
-      try {
-        await this.processJob(job);
-      } catch (error) {
-        console.error('Error processing job:', error);
-      }
+    try {
+      await this.processJob(job);
+    } catch (error) {
+      console.error('Error processing job:', error);
     }
 
     this.processing = false;

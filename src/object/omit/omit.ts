@@ -19,7 +19,12 @@ export const omit = <T extends Record<PropertyKey, any>, K extends keyof T>(
 
   for (const key of Object.keys(obj) as (keyof T)[]) {
     if (!omitSet.has(key)) {
-      (result as any)[key] = obj[key];
+      Object.defineProperty(result, key, {
+        value: obj[key],
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
     }
   }
 

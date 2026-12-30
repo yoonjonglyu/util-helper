@@ -20,5 +20,8 @@ describe('mask', () => {
     expect(mask('')).toBe('');
     // @ts-ignore
     expect(mask(null)).toBe('');
+    // @ts-ignore
+    expect(mask('secret', null)).toBe('******');
+    expect(mask('secret', { start: NaN, end: NaN })).toBe('******');
   });
 });
