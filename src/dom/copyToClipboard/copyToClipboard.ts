@@ -22,8 +22,9 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 
   // Fallback using temporary textarea
+  let textArea: HTMLTextAreaElement | null = null;
   try {
-    const textArea = document.createElement('textarea');
+    textArea = document.createElement('textarea');
     textArea.value = text;
     textArea.style.position = 'fixed';
     textArea.style.top = '0';
@@ -35,11 +36,11 @@ async function copyToClipboard(text: string): Promise<boolean> {
     textArea.select();
     textArea.setSelectionRange(0, text.length);
 
-    const successful = document.execCommand('copy');
-    textArea.remove();
-    return successful;
+    return document.execCommand('copy');
   } catch {
     return false;
+  } finally {
+    textArea?.remove();
   }
 }
 

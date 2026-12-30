@@ -60,4 +60,34 @@ describe('deepClone', () => {
     expect(cloned.self).toBe(cloned);
     expect(cloned).not.toBe(circular);
   });
+
+  it('should preserve RegExp lastIndex and clone TypedArrays safely', () => {
+    const regex = /abc/g;
+    regex.lastIndex = 2;
+    const clonedRegex = deepClone(regex);
+    expect(clonedRegex.lastIndex).toBe(2);
+
+    const bytes = new Uint8Array([1, 2, 3]);
+    const clonedBytes = deepClone(bytes);
+    expect(clonedBytes).toBeInstanceOf(Uint8Array);
+    expect(Array.from(clonedBytes)).toEqual([1, 2, 3]);
+    clonedBytes[0] = 99;
+    expect(bytes[0]).toBe(1);
+  });
+
+  it('should clone ArrayBuffer and preserve shared TypedArray references', () => {
+    const buffer = new ArrayBuffer(4);
+    new Uint8Array(buffer).set([10, 20, 30, 40]);
+
+    const clonedBuffer = deepClone(buffer);
+    expect(clonedBuffer).toBeInstanceOf(ArrayBuffer);
+    expect(clonedBuffer).not.toBe(buffer);
+    expect(Array.from(new Uint8Array(clonedBuffer))).toEqual([10, 20, 30, 40]);
+
+    const shared = new Uint8Array([1, 2, 3]);
+    const container = { a: shared, b: shared };
+    const clonedContainer = deepClone(container);
+    expect(clonedContainer.a).not.toBe(shared);
+    expect(clonedContainer.a).toBe(clonedContainer.b);
+  });
 });

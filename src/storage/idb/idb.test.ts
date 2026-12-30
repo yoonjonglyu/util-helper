@@ -135,4 +135,26 @@ describe('isa-util/idb', () => {
     const db = await idb.open(DB_NAME);
     expect(db.version).toBe(2);
   });
+
+  test('query() should return empty array immediately when limit <= 0', async () => {
+    expect(await idb.cursor.query(DB_NAME, STORE_NAME, { limit: 0 })).toEqual([]);
+    expect(await idb.cursor.query(DB_NAME, STORE_NAME, { limit: -5 })).toEqual([]);
+    expect(await idb.cursor.query(DB_NAME, STORE_NAME, { limit: 0.5 })).toEqual([]);
+    expect(await idb.cursor.query(DB_NAME, STORE_NAME, { limit: 0.5, sort: () => 0 })).toEqual([]);
+  });
+
+  test('query() should sort full filtered dataset before applying offset and limit', async () => {
+    const top1 = await idb.cursor.query(DB_NAME, STORE_NAME, {
+      sort: (a: any, b: any) => b.price - a.price,
+      limit: 1,
+    });
+    expect(top1.map((v) => v.name)).toEqual(['Cherry']);
+
+    const second = await idb.cursor.query(DB_NAME, STORE_NAME, {
+      sort: (a: any, b: any) => b.price - a.price,
+      offset: 1,
+      limit: 1,
+    });
+    expect(second.map((v) => v.name)).toEqual(['Apple']);
+  });
 });

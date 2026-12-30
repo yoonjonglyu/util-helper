@@ -4,24 +4,29 @@
  * @param signal Optional AbortSignal to cancel sleeping early.
  * @returns Promise that resolves after the specified time.
  */
+const createAbortError = (signal: AbortSignal): unknown =>
+  signal.reason ?? new DOMException('This operation was aborted', 'AbortError');
+
 function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  const safeMs =
+    typeof ms === 'number' && Number.isFinite(ms) ? Math.max(0, ms) : 0;
+
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
-      return reject(signal.reason ?? new DOMException('This operation was aborted', 'AbortError'));
+      return reject(createAbortError(signal));
     }
 
-    const timer = setTimeout(() => {
-      resolve();
-    }, Math.max(0, ms));
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(createAbortError(signal!));
+    };
 
-    signal?.addEventListener(
-      'abort',
-      () => {
-        clearTimeout(timer);
-        reject(signal.reason ?? new DOMException('This operation was aborted', 'AbortError'));
-      },
-      { once: true },
-    );
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, safeMs);
+
+    signal?.addEventListener('abort', onAbort, { once: true });
   });
 }
 export default sleep;

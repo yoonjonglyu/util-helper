@@ -20,6 +20,10 @@ function isEmpty(value: any): boolean {
     return value.size === 0;
   }
 
+  if (value instanceof Date || value instanceof RegExp) {
+    return false;
+  }
+
   if (typeof value === 'object') {
     return Object.keys(value).length === 0;
   }

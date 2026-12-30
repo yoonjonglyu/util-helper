@@ -15,11 +15,40 @@ export const deepClone = <T>(value: T): T => {
     }
 
     if (val instanceof Date) {
-      return new Date(val.getTime());
+      const clonedDate = new Date(val.getTime());
+      hash.set(val, clonedDate);
+      return clonedDate;
     }
 
     if (val instanceof RegExp) {
-      return new RegExp(val.source, val.flags);
+      const clonedRegExp = new RegExp(val.source, val.flags);
+      clonedRegExp.lastIndex = val.lastIndex;
+      hash.set(val, clonedRegExp);
+      return clonedRegExp;
+    }
+
+    if (val instanceof ArrayBuffer) {
+      const clonedBuffer = val.slice(0);
+      hash.set(val, clonedBuffer);
+      return clonedBuffer;
+    }
+
+    if (ArrayBuffer.isView(val)) {
+      const clonedBuffer = cloneInternal(val.buffer, hash);
+      const clonedView =
+        val instanceof DataView
+          ? new DataView(clonedBuffer, val.byteOffset, val.byteLength)
+          : new (val.constructor as new (
+              buffer: ArrayBufferLike,
+              byteOffset: number,
+              length: number,
+            ) => ArrayBufferView)(
+              clonedBuffer,
+              val.byteOffset,
+              (val as ArrayBufferView & { length: number }).length,
+            );
+      hash.set(val, clonedView);
+      return clonedView;
     }
 
     if (val instanceof Map) {
@@ -49,12 +78,17 @@ export const deepClone = <T>(value: T): T => {
       return result;
     }
 
-    const result: Record<string, any> = Object.create(Object.getPrototypeOf(val));
+    const result: Record<PropertyKey, any> = Object.create(Object.getPrototypeOf(val));
     hash.set(val, result);
 
     const keys = Reflect.ownKeys(val);
     for (const key of keys) {
-      result[key as string] = cloneInternal(val[key as string], hash);
+      Object.defineProperty(result, key, {
+        value: cloneInternal(val[key], hash),
+        writable: true,
+        enumerable: Object.prototype.propertyIsEnumerable.call(val, key),
+        configurable: true,
+      });
     }
 
     return result;

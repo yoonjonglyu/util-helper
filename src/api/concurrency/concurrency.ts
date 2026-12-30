@@ -12,6 +12,12 @@ export interface PMapOptions {
  * @param options Options specifying the concurrency limit.
  * @returns A promise that resolves to an array of mapped results.
  */
+const normalizeConcurrency = (value: number | undefined, max: number): number => {
+  if (value === undefined || value === Infinity) return max;
+  if (typeof value !== 'number' || Number.isNaN(value)) return 1;
+  return Math.min(max, Math.max(1, Math.floor(value)));
+};
+
 export const pMap = async <T, R>(
   items: T[],
   mapper: (item: T, index: number) => Promise<R>,
@@ -21,14 +27,20 @@ export const pMap = async <T, R>(
     return [];
   }
 
-  const concurrency = Math.max(1, Math.floor(options.concurrency ?? Infinity));
+  const workerCount = normalizeConcurrency(options.concurrency, items.length);
   const results = new Array<R>(items.length);
   let nextIndex = 0;
+  let aborted = false;
 
-  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
-    while (nextIndex < items.length) {
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (!aborted && nextIndex < items.length) {
       const currentIndex = nextIndex++;
-      results[currentIndex] = await mapper(items[currentIndex], currentIndex);
+      try {
+        results[currentIndex] = await mapper(items[currentIndex], currentIndex);
+      } catch (error) {
+        aborted = true;
+        throw error;
+      }
     }
   });
 

@@ -40,11 +40,20 @@ function mask(value: string, options: MaskOptions = {}): string {
     }
   }
 
-  const custom = typeof options === 'object' ? options : {};
+  const custom: CustomMaskOptions =
+    options !== null && typeof options === 'object' ? options : {};
   const { start = 0, end = value.length, maskChar = '*' } = custom;
 
-  const validStart = Math.max(0, Math.min(start, value.length));
-  const validEnd = Math.max(validStart, Math.min(end, value.length));
+  const safeStart =
+    typeof start === 'number' && Number.isFinite(start) ? start : 0;
+  const safeEnd =
+    typeof end === 'number' && Number.isFinite(end) ? end : value.length;
+
+  const validStart = Math.max(0, Math.min(Math.floor(safeStart), value.length));
+  const validEnd = Math.max(
+    validStart,
+    Math.min(Math.floor(safeEnd), value.length),
+  );
 
   const prefix = value.slice(0, validStart);
   const masked = maskChar.repeat(validEnd - validStart);

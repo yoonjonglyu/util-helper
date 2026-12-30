@@ -50,4 +50,31 @@ describe('pMap', () => {
     expect(await pMap([], async (x) => x)).toEqual([]);
     expect(await pMap(null as any, async (x) => x)).toEqual([]);
   });
+
+  it('should normalize NaN or non-positive concurrency to 1', async () => {
+    const results = await pMap([1, 2, 3], async (x) => x * 10, {
+      concurrency: NaN,
+    });
+    expect(results).toEqual([10, 20, 30]);
+  });
+
+  it('should stop scheduling remaining items after a mapper error', async () => {
+    const started: number[] = [];
+    await expect(
+      pMap(
+        [1, 2, 3, 4, 5],
+        async (item) => {
+          started.push(item);
+          if (item === 1) {
+            throw new Error('boom');
+          }
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          return item;
+        },
+        { concurrency: 1 }
+      )
+    ).rejects.toThrow('boom');
+
+    expect(started).toEqual([1]);
+  });
 });

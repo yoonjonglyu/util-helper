@@ -56,4 +56,28 @@ describe('debounce', () => {
     expect(debouncedFn.pending()).toBeFalsy(); // invoke
     expect(mockFn).toBeCalled();
   });
+
+  test('pending() should return false immediately after cancel()', () => {
+    const mockFn = jest.fn();
+    const debouncedFn = debounce(mockFn, 100);
+
+    debouncedFn();
+    expect(debouncedFn.pending()).toBe(true);
+
+    debouncedFn.cancel();
+    expect(debouncedFn.pending()).toBe(false);
+
+    jest.advanceTimersByTime(100);
+    expect(mockFn).not.toBeCalled();
+  });
+
+  test('should handle NaN or negative wait safely', () => {
+    const mockFn = jest.fn();
+    const debouncedFn = debounce(mockFn, NaN);
+
+    debouncedFn();
+    jest.advanceTimersByTime(0);
+    expect(mockFn).toHaveBeenCalledTimes(1);
+    expect(debouncedFn.pending()).toBe(false);
+  });
 });

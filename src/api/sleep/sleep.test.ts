@@ -30,4 +30,14 @@ describe('sleep', () => {
     controller.abort();
     await expect(sleepPromise).rejects.toThrow();
   });
+
+  it('should clean up abort listener on normal completion and handle NaN', async () => {
+    const controller = new AbortController();
+    const removeSpy = jest.spyOn(controller.signal, 'removeEventListener');
+
+    await sleep(5, controller.signal);
+    expect(removeSpy).toHaveBeenCalledWith('abort', expect.any(Function));
+
+    await expect(sleep(NaN)).resolves.toBeUndefined();
+  });
 });

@@ -39,4 +39,15 @@ describe('deepMerge', () => {
     expect(deepMerge(target, null as any)).toEqual({ a: 1 });
     expect(deepMerge(target, undefined as any)).toEqual({ a: 1 });
   });
+
+  it('should deep clone nested plain objects from source to prevent mutation leaks', () => {
+    const target = { a: 1 };
+    const source = { nested: { count: 1 } };
+
+    const merged = deepMerge(target, source);
+    merged.nested.count = 99;
+
+    expect(source.nested.count).toBe(1);
+    expect(merged.nested).not.toBe(source.nested);
+  });
 });

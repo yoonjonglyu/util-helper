@@ -17,7 +17,12 @@ export const pick = <T extends Record<PropertyKey, any>, K extends keyof T>(
 
   for (const key of keys) {
     if (Object.prototype.hasOwnProperty.call(obj, key)) {
-      result[key] = obj[key];
+      Object.defineProperty(result, key, {
+        value: obj[key],
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
     }
   }
 

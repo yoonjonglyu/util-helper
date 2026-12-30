@@ -1,4 +1,4 @@
-let originalOverflow: string | null = null;
+const originalOverflows = new WeakMap<HTMLElement, string>();
 
 /**
  * Locks or unlocks scrolling on document body or a specified target element.
@@ -19,14 +19,14 @@ export const lockScroll = (lock: boolean = true, target?: HTMLElement): void => 
   }
 
   if (lock) {
-    if (originalOverflow === null) {
-      originalOverflow = el.style.overflow || '';
+    if (!originalOverflows.has(el)) {
+      originalOverflows.set(el, el.style.overflow || '');
     }
     el.style.overflow = 'hidden';
   } else {
-    if (originalOverflow !== null) {
-      el.style.overflow = originalOverflow;
-      originalOverflow = null;
+    if (originalOverflows.has(el)) {
+      el.style.overflow = originalOverflows.get(el)!;
+      originalOverflows.delete(el);
     } else {
       el.style.overflow = '';
     }

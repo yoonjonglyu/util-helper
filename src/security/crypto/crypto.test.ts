@@ -80,4 +80,12 @@ describe('Crypto Utils', () => {
       ),
     ).rejects.toThrow();
   });
+
+  it('should throw RangeError for invalid generateSalt lengths', () => {
+    expect(() => generateSalt(0)).toThrow(RangeError);
+    expect(() => generateSalt(-8)).toThrow(RangeError);
+    expect(() => generateSalt(NaN)).toThrow(RangeError);
+    expect(() => generateSalt(Infinity)).toThrow(RangeError);
+    expect(() => generateSalt(0.5)).toThrow(RangeError);
+  });
 });

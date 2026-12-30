@@ -89,8 +89,16 @@ export const decryptData = async (
 };
 
 export const generateSalt = (byteLength: number = 16): string => {
+  if (
+    typeof byteLength !== 'number' ||
+    !Number.isFinite(byteLength) ||
+    Math.floor(byteLength) < 1
+  ) {
+    throw new RangeError('byteLength must be a finite number >= 1.');
+  }
+  const safeLength = Math.floor(byteLength);
   const cryptoObj = getCrypto();
-  const array = new Uint8Array(byteLength);
+  const array = new Uint8Array(safeLength);
   cryptoObj.getRandomValues(array);
   return Array.from(array)
     .map((byte) => byte.toString(16).padStart(2, '0'))
@@ -98,19 +106,22 @@ export const generateSalt = (byteLength: number = 16): string => {
 };
 
 export const generatePassword = (length: number): string => {
-  if (length <= 0) return '';
+  if (typeof length !== 'number' || !Number.isFinite(length) || length <= 0) {
+    return '';
+  }
+  const safeLength = Math.floor(length);
   const cryptoObj = getCrypto();
   const charset =
     'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   const charsetLen = charset.length;
   // Use crypto.getRandomValues to eliminate Math.random security vulnerability (CWE-338)
-  const randomBytes = new Uint8Array(length);
+  const randomBytes = new Uint8Array(safeLength);
   cryptoObj.getRandomValues(randomBytes);
 
   let password = '';
   // Avoid modulo bias by rejection sampling or uniform mapping
   const maxMultiple = Math.floor(256 / charsetLen) * charsetLen;
-  for (let i = 0; i < length; i++) {
+  for (let i = 0; i < safeLength; i++) {
     let byte = randomBytes[i];
     while (byte >= maxMultiple) {
       const extraByte = new Uint8Array(1);

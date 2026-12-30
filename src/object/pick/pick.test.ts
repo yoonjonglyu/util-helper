@@ -22,4 +22,12 @@ describe('pick', () => {
     expect(pick(undefined as any, ['a' as any])).toEqual({});
     expect(pick({ a: 1 }, null as any)).toEqual({});
   });
+
+  it('should not mutate result prototype when picking __proto__', () => {
+    const source = JSON.parse('{"__proto__":{"polluted":true},"a":1}');
+    const picked = pick(source, ['__proto__', 'a'] as any);
+    expect(Object.getPrototypeOf(picked)).toBe(Object.prototype);
+    expect(Object.prototype.hasOwnProperty.call(picked, '__proto__')).toBe(true);
+    expect((picked as any).polluted).toBeUndefined();
+  });
 });

@@ -19,7 +19,11 @@ export const deepMerge = <T extends Record<string, any>, U extends Record<string
   target: T,
   source: U
 ): T & U => {
-  const result: any = Array.isArray(target) ? [...target] : { ...target };
+  const result: any = Array.isArray(target)
+    ? [...target]
+    : target && typeof target === 'object'
+      ? { ...target }
+      : {};
 
   if (!isPlainObject(source)) {
     return result;
@@ -37,6 +41,8 @@ export const deepMerge = <T extends Record<string, any>, U extends Record<string
 
     if (isPlainObject(targetVal) && isPlainObject(sourceVal)) {
       result[key] = deepMerge(targetVal, sourceVal);
+    } else if (isPlainObject(sourceVal)) {
+      result[key] = deepMerge({}, sourceVal);
     } else if (Array.isArray(sourceVal)) {
       result[key] = [...sourceVal];
     } else if (sourceVal !== undefined) {

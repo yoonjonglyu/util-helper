@@ -25,4 +25,19 @@ describe('range', () => {
     expect(range(5, 0, 1)).toEqual([]);
     expect(range(0, 5, -1)).toEqual([]);
   });
+
+  it('should return empty array for non-finite arguments', () => {
+    expect(range(NaN)).toEqual([]);
+    expect(range(0, Infinity)).toEqual([]);
+    expect(range(0, 5, NaN)).toEqual([]);
+    expect(range(0, 5, Infinity)).toEqual([]);
+  });
+
+  it('should terminate safely when floating-point precision prevents progress', () => {
+    const start = 2 ** 53;
+    expect(start + 1).toBe(start);
+    expect(range(start, start + 10, 1)).toEqual([start]);
+    const nearBoundary = Number.MAX_SAFE_INTEGER * 2;
+    expect(range(nearBoundary, nearBoundary + 10, 1)).toEqual([nearBoundary, nearBoundary + 2]);
+  });
 });

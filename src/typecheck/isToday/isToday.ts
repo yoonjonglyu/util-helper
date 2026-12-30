@@ -1,4 +1,7 @@
 function isToday(date: Date): boolean {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return false;
+  }
   const today = new Date();
   return (
     date.getFullYear() === today.getFullYear() &&
